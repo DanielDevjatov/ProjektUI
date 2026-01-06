@@ -13,6 +13,15 @@ import {
 import Header from "../../components/Header";
 import { tokens } from "../../theme";
 import { useState } from "react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 const TSO = () => {
   const theme = useTheme();
@@ -57,8 +66,6 @@ const TSO = () => {
     { label: "Next Day (available)", mw: 60 },
   ];
 
-  const maxSummaryMW = Math.max(...redispatchSummary.map((r) => r.mw));
-
   // --- Redispatch Today (Operational) ---
   const redispatchToday = [
     { time: "00:00 – 06:00", mw: 15 },
@@ -66,8 +73,6 @@ const TSO = () => {
     { time: "12:00 – 18:00", mw: 40 },
     { time: "18:00 – 24:00", mw: 20 },
   ];
-
-  const maxTodayMW = Math.max(...redispatchToday.map((r) => r.mw));
 
   // --- System Log ---
   const [systemLog] = useState([
@@ -80,6 +85,9 @@ const TSO = () => {
       message: "Presentation pres002 rejected – ZKP validation failed",
     },
   ]);
+
+  // Hilfsfunktion für kWh-Achse
+  const toKWh = (mw) => mw * 10; // pro Anforderung: 10er-Schritte in kWh
 
   return (
     <Box m="20px">
@@ -170,7 +178,7 @@ const TSO = () => {
         </Table>
       </Box>
 
-      {/* REDISPATCH SUMMARY */}
+      {/* REDISPATCH SUMMARY – HORIZONTAL BARS */}
       <Box mb="20px" p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
         <Typography variant="h5" color={colors.greenAccent[500]}>
           Redispatch Potential – Overview
@@ -178,20 +186,28 @@ const TSO = () => {
 
         <Divider sx={{ my: "10px" }} />
 
-        {redispatchSummary.map((r, i) => (
-          <Box key={i} mb="16px">
-            <Typography variant="body2">
-              {r.label} — <b>{r.mw} MW</b>
-            </Typography>
-            <Box
-              mt="4px"
-              height="14px"
-              borderRadius="6px"
-              bgcolor={colors.greenAccent[500]}
-              width={`${(r.mw / maxSummaryMW) * 100}%`}
+        <ResponsiveContainer width="100%" height={150}>
+          <BarChart
+            layout="vertical"
+            data={redispatchSummary}
+            margin={{ top: 20, right: 30, left: 60, bottom: 20 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis
+              type="number"
+              tickFormatter={(value) => `${value * 10} kWh`}
+              tickCount={Math.ceil(Math.max(...redispatchSummary.map(r => r.mw)) / 10) + 1}
             />
-          </Box>
-        ))}
+            <YAxis type="category" dataKey="label" width={160} />
+            <Tooltip formatter={(value) => `${value * 10} kWh`} />
+            <Bar
+              dataKey="mw"
+              fill={colors.greenAccent[500]}
+              radius={[8, 8, 8, 8]}
+              barSize={24}
+            />
+          </BarChart>
+        </ResponsiveContainer>
       </Box>
 
       {/* REDISPATCH TODAY */}
@@ -202,20 +218,24 @@ const TSO = () => {
 
         <Divider sx={{ my: "10px" }} />
 
-        {redispatchToday.map((r, i) => (
-          <Box key={i} mb="14px">
-            <Typography variant="body2">
-              {r.time} — <b>{r.mw} MW</b>
-            </Typography>
-            <Box
-              mt="4px"
-              height="12px"
-              borderRadius="6px"
-              bgcolor={colors.blueAccent[400]}
-              width={`${(r.mw / maxTodayMW) * 100}%`}
+        <ResponsiveContainer width="100%" height={250}>
+          <BarChart data={redispatchToday} margin={{ top: 20, bottom: 20 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="time" />
+            <YAxis
+              tickFormatter={(value) => `${value * 10} kWh`}
+              interval={0}
+              tickCount={Math.ceil(Math.max(...redispatchToday.map(r => r.mw)) / 10) + 1}
             />
-          </Box>
-        ))}
+            <Tooltip formatter={(value) => `${value * 10} kWh`} />
+            <Bar
+              dataKey="mw"
+              fill={colors.blueAccent[400]}
+              radius={[8, 8, 0, 0]}
+              barSize={24}
+            />
+          </BarChart>
+        </ResponsiveContainer>
       </Box>
 
       {/* SYSTEM LOG */}

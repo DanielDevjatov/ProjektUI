@@ -26,37 +26,34 @@ const OEM = () => {
   const [autoMode, setAutoMode] = useState(false);
   const [interval, setInterval] = useState(15);
 
-  // Credentials sent by OEM
-  const [credentials, setCredentials] = useState([]);
+  // OEM-issued credentials (NO PreQualification!)
+  const [deviceCredentials, setDeviceCredentials] = useState([]);
 
-  // Create & send credentials
-  const sendCredentialsToAgent = () => {
+  /**
+   * OEM is ONLY allowed to issue device specification credentials.
+   * PreQualification credentials are NOT created by the OEM.
+   */
+  const sendDeviceCredentialToAgent = () => {
     const now = new Date().toLocaleString();
 
-    const newCredentials = [
-      {
-        id: Math.random().toString(36).substring(2, 10),
-        type: "PreQualification-Credential",
-        details: "Agent qualified for Redispatch market",
-        timestamp: now,
-      },
-      {
-        id: Math.random().toString(36).substring(2, 10),
-        type: "Device-Specification-Credential",
-        details: "Device specification & static asset data",
-        timestamp: now,
-      },
-    ];
+    const newCredential = {
+      id: Math.random().toString(36).substring(2, 10),
+      type: "Device-Specification-Credential",
+      details:
+        "Static device specifications, asset master data and technical capabilities",
+      timestamp: now,
+      issuer: "OEM",
+    };
 
-    setCredentials((prev) => [...newCredentials, ...prev]);
+    setDeviceCredentials((prev) => [newCredential, ...prev]);
   };
 
-  // Automation logic
+  // --- Automation logic (Device Credentials only) ---
   useEffect(() => {
     if (!autoMode) return;
 
     const timer = setInterval(() => {
-      sendCredentialsToAgent();
+      sendDeviceCredentialToAgent();
     }, interval * 60 * 1000);
 
     return () => clearInterval(timer);
@@ -66,18 +63,77 @@ const OEM = () => {
     <Box m="20px">
       <Header
         title="OEM"
-        subtitle="Credential Issuance & Automation"
+        subtitle="Device Specification Credential Issuance (No PreQualification)"
       />
 
-      {/* AUTOMATION SECTION */}
+      {/* MANUAL CREATION */}
       <Box
         mb="20px"
         p="20px"
         borderRadius="8px"
         bgcolor={colors.primary[400]}
       >
+        <Typography variant="h5" color={colors.greenAccent[500]}>
+          Manual Device Credential Creation
+        </Typography>
+
+        <Typography mt="10px" variant="body2">
+          The OEM can only issue <b>device specification credentials</b>.
+          <br />
+          <b>PreQualification credentials are explicitly not created by the OEM.</b>
+        </Typography>
+
+        <Button
+          sx={{ mt: "20px" }}
+          variant="contained"
+          color="primary"
+          onClick={sendDeviceCredentialToAgent}
+        >
+          Send Device Specification Credential
+        </Button>
+      </Box>
+
+      {/* SENT CREDENTIALS */}
+      <Box
+        mb="20px"
+        p="20px"
+        borderRadius="8px"
+        bgcolor={colors.primary[400]}
+      >
+        <Typography variant="h5" color={colors.greenAccent[500]}>
+          Issued Device Credentials
+        </Typography>
+
+        <Divider sx={{ my: "10px" }} />
+
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Timestamp</TableCell>
+              <TableCell>Credential ID</TableCell>
+              <TableCell>Type</TableCell>
+              <TableCell>Details</TableCell>
+              <TableCell>Issuer</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {deviceCredentials.map((cred) => (
+              <TableRow key={cred.id}>
+                <TableCell>{cred.timestamp}</TableCell>
+                <TableCell>{cred.id}</TableCell>
+                <TableCell>{cred.type}</TableCell>
+                <TableCell>{cred.details}</TableCell>
+                <TableCell>{cred.issuer}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
+
+      {/* AUTOMATION */}
+      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
         <Typography variant="h5" color={colors.greenAccent[500]} mb="10px">
-          Automation
+          Automation (Device Credentials Only)
         </Typography>
 
         <FormControlLabel
@@ -87,7 +143,7 @@ const OEM = () => {
               onChange={() => setAutoMode(!autoMode)}
             />
           }
-          label="Enable automatic credential sending"
+          label="Enable automatic device credential issuance"
         />
 
         <Box mt="10px" width="200px">
@@ -105,64 +161,9 @@ const OEM = () => {
 
         <Box mt="10px">
           <Typography variant="body2">
-            Sending every <b>{interval} minutes</b>
+            Issuing device credentials every <b>{interval} minutes</b>
           </Typography>
         </Box>
-      </Box>
-
-      {/* MANUAL SEND SECTION */}
-      <Box
-        mb="20px"
-        p="20px"
-        borderRadius="8px"
-        bgcolor={colors.primary[400]}
-      >
-        <Typography variant="h5" color={colors.greenAccent[500]}>
-          Manual Credential Creation
-        </Typography>
-
-        <Typography mt="10px" variant="body2">
-          Create and send credentials manually to the Agent.
-        </Typography>
-
-        <Button
-          sx={{ mt: "20px" }}
-          variant="contained"
-          color="primary"
-          onClick={sendCredentialsToAgent}
-        >
-          Send Credentials to Agent
-        </Button>
-      </Box>
-
-      {/* SENT CREDENTIALS TABLE */}
-      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
-        <Typography variant="h5" color={colors.greenAccent[500]}>
-          Sent Credentials
-        </Typography>
-
-        <Divider sx={{ my: "10px" }} />
-
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Timestamp</TableCell>
-              <TableCell>Credential ID</TableCell>
-              <TableCell>Type</TableCell>
-              <TableCell>Details</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {credentials.map((cred) => (
-              <TableRow key={cred.id}>
-                <TableCell>{cred.timestamp}</TableCell>
-                <TableCell>{cred.id}</TableCell>
-                <TableCell>{cred.type}</TableCell>
-                <TableCell>{cred.details}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
       </Box>
     </Box>
   );

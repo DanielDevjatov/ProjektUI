@@ -41,27 +41,22 @@ const Aggregator = () => {
   const createPresentationPipeline = useCallback(() => {
     const totalMW = credentials.reduce((sum, c) => sum + c.mw, 0);
 
-    // Simulated pipeline steps
-    const zkpCreated = true;
-    const presentationCreated = zkpCreated;
-    const sentToTSO = presentationCreated;
-
     setLogs((prev) => [
       {
         time: new Date().toLocaleString(),
         id: Math.random().toString(36).substring(2, 10),
         agents: credentials.length,
         totalMW,
-        zkp: zkpCreated,
-        presentation: presentationCreated,
-        tsoDelivery: sentToTSO,
-        status: sentToTSO ? "DELIVERED_TO_TSO" : "FAILED",
+        zkp: true,
+        presentation: true,
+        tsoDelivery: true,
+        status: "DELIVERED_TO_TSO",
       },
       ...prev,
     ]);
   }, [credentials]);
 
-  // --- Automation logic (FIXED) ---
+  // --- Automation logic ---
   useEffect(() => {
     if (!autoMode) return;
 
@@ -78,40 +73,6 @@ const Aggregator = () => {
         title="Aggregator"
         subtitle="Aggregate Credentials, Create ZKP & Deliver to TSO"
       />
-
-      {/* AUTOMATION */}
-      <Box mb="20px" p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
-        <Typography variant="h5" color={colors.greenAccent[500]} mb="10px">
-          Automation
-        </Typography>
-
-        <FormControlLabel
-          control={
-            <Switch
-              checked={autoMode}
-              onChange={() => setAutoMode(!autoMode)}
-            />
-          }
-          label="Enable automatic aggregation, ZKP & TSO delivery"
-        />
-
-        <Box mt="10px" width="200px">
-          <Typography variant="body2">Interval</Typography>
-          <Select
-            fullWidth
-            value={interval}
-            onChange={(e) => setInterval(e.target.value)}
-          >
-            <MenuItem value={5}>5 minutes</MenuItem>
-            <MenuItem value={15}>15 minutes</MenuItem>
-            <MenuItem value={30}>30 minutes</MenuItem>
-          </Select>
-        </Box>
-
-        <Typography mt="10px" variant="body2">
-          Pipeline runs every <b>{interval} minutes</b>
-        </Typography>
-      </Box>
 
       {/* MANUAL AGGREGATION */}
       <Box mb="20px" p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
@@ -162,7 +123,7 @@ const Aggregator = () => {
       </Box>
 
       {/* PIPELINE LOG */}
-      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
+      <Box mb="20px" p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
         <Typography variant="h5" color={colors.greenAccent[500]}>
           Presentation Pipeline Log
         </Typography>
@@ -205,6 +166,40 @@ const Aggregator = () => {
             ))}
           </TableBody>
         </Table>
+      </Box>
+
+      {/* AUTOMATION (BOTTOM) */}
+      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
+        <Typography variant="h5" color={colors.greenAccent[500]} mb="10px">
+          Automation
+        </Typography>
+
+        <FormControlLabel
+          control={
+            <Switch
+              checked={autoMode}
+              onChange={() => setAutoMode(!autoMode)}
+            />
+          }
+          label="Enable automatic aggregation, ZKP & TSO delivery"
+        />
+
+        <Box mt="10px" width="200px">
+          <Typography variant="body2">Interval</Typography>
+          <Select
+            fullWidth
+            value={interval}
+            onChange={(e) => setInterval(e.target.value)}
+          >
+            <MenuItem value={5}>5 minutes</MenuItem>
+            <MenuItem value={15}>15 minutes</MenuItem>
+            <MenuItem value={30}>30 minutes</MenuItem>
+          </Select>
+        </Box>
+
+        <Typography mt="10px" variant="body2">
+          Pipeline runs every <b>{interval} minutes</b>
+        </Typography>
       </Box>
     </Box>
   );

@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import Header from "../../components/Header";
 import { tokens } from "../../theme";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 const Agent = () => {
   const theme = useTheme();
@@ -39,7 +39,7 @@ const Agent = () => {
   const [logs, setLogs] = useState([]);
 
   // --- Create + Send Credential ---
-  const createAndSendCredential = () => {
+  const createAndSendCredential = useCallback(() => {
     const now = new Date().toLocaleString();
     const id = Math.random().toString(36).substring(2, 10);
 
@@ -72,7 +72,7 @@ const Agent = () => {
         )
       );
     }, 500);
-  };
+  }, []);
 
   // --- Automation Effect ---
   useEffect(() => {
@@ -83,46 +83,11 @@ const Agent = () => {
     }, interval * 60 * 1000);
 
     return () => clearInterval(timer);
-  }, [autoMode, interval]);
+  }, [autoMode, interval, createAndSendCredential]);
 
   return (
     <Box m="20px">
       <Header title="Agent" subtitle="Consent Credential Creation & Dispatch" />
-
-      {/* AUTOMATION */}
-      <Box p="20px" mb="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
-        <Typography variant="h5" color={colors.greenAccent[500]}>
-          Automation
-        </Typography>
-
-        <FormControlLabel
-          sx={{ mt: "10px" }}
-          control={
-            <Switch
-              checked={autoMode}
-              onChange={() => setAutoMode(!autoMode)}
-            />
-          }
-          label="Enable automatic credential creation & dispatch"
-        />
-
-        <Box width="200px" mt="10px">
-          <Typography variant="body2">Interval</Typography>
-          <Select
-            fullWidth
-            value={interval}
-            onChange={(e) => setInterval(e.target.value)}
-          >
-            <MenuItem value={5}>5 minutes</MenuItem>
-            <MenuItem value={15}>15 minutes</MenuItem>
-            <MenuItem value={30}>30 minutes</MenuItem>
-          </Select>
-        </Box>
-
-        <Typography mt="10px" variant="body2">
-          Target Aggregator: <b>{form.target}</b>
-        </Typography>
-      </Box>
 
       {/* MANUAL FORM */}
       <Box p="20px" mb="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
@@ -164,7 +129,7 @@ const Agent = () => {
       </Box>
 
       {/* LOGS */}
-      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
+      <Box mb="20px" p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
         <Typography variant="h5" color={colors.greenAccent[500]}>
           Credential Log
         </Typography>
@@ -206,6 +171,41 @@ const Agent = () => {
             ))}
           </TableBody>
         </Table>
+      </Box>
+
+      {/* AUTOMATION */}
+      <Box p="20px" borderRadius="8px" bgcolor={colors.primary[400]}>
+        <Typography variant="h5" color={colors.greenAccent[500]}>
+          Automation
+        </Typography>
+
+        <FormControlLabel
+          sx={{ mt: "10px" }}
+          control={
+            <Switch
+              checked={autoMode}
+              onChange={() => setAutoMode(!autoMode)}
+            />
+          }
+          label="Enable automatic credential creation & dispatch"
+        />
+
+        <Box width="200px" mt="10px">
+          <Typography variant="body2">Interval</Typography>
+          <Select
+            fullWidth
+            value={interval}
+            onChange={(e) => setInterval(e.target.value)}
+          >
+            <MenuItem value={5}>5 minutes</MenuItem>
+            <MenuItem value={15}>15 minutes</MenuItem>
+            <MenuItem value={30}>30 minutes</MenuItem>
+          </Select>
+        </Box>
+
+        <Typography mt="10px" variant="body2">
+          Target Aggregator: <b>{form.target}</b>
+        </Typography>
       </Box>
     </Box>
   );
